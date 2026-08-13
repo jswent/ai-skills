@@ -65,6 +65,16 @@ def test_grid_range_to_a1():
     assert grid_range_to_a1(single) == "B4"
 
 
+def test_grid_range_to_a1_open_sides_stay_ranges():
+    # Whole row/column: ends read alike but must not collapse to "1" / "A",
+    # which are not valid A1 ranges.
+    assert grid_range_to_a1({"startRowIndex": 0, "endRowIndex": 1}) == "1:1"
+    assert grid_range_to_a1(
+        {"startColumnIndex": 0, "endColumnIndex": 1}) == "A:A"
+    assert grid_range_to_a1(
+        {"startColumnIndex": 0, "endColumnIndex": 19}) == "A:S"
+
+
 def test_coalesce_runs():
     assert coalesce_runs({(1, 1), (2, 1), (3, 1), (5, 1)}) == ["B2:B4", "B6"]
 

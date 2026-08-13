@@ -115,7 +115,11 @@ def grid_range_to_a1(gr, sheet_title=None):
     start += str(r0 + 1) if r0 is not None else ""
     end = (col_letter(c1 - 1) if c1 is not None else "")
     end += str(r1) if r1 is not None else ""
-    ref = start if start == end else f"{start}:{end}"
+    # Only a fully-bounded range collapses to a single ref: an open-sided one
+    # whose ends read alike is a whole row/column ("1:1", "A:A"), and dropping
+    # half of it would leave a string that is not valid A1 notation.
+    bounded = None not in (c0, r0, c1, r1)
+    ref = start if (bounded and start == end) else f"{start}:{end}"
     if sheet_title is not None:
         return f"{quote_sheet(sheet_title)}!{ref}"
     return ref
