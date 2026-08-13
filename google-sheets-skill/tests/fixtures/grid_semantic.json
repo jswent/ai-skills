@@ -1,0 +1,32 @@
+{
+  "sheets": [
+    {
+      "merges": [
+        {"startRowIndex": 0, "endRowIndex": 1, "startColumnIndex": 0, "endColumnIndex": 4}
+      ],
+      "data": [
+        {
+          "startRow": 0,
+          "startColumn": 0,
+          "rowData": [
+            {"values": [
+              {"formattedValue": "Item", "userEnteredValue": {"stringValue": "Item"}},
+              {"formattedValue": "Price", "userEnteredValue": {"stringValue": "Price"}},
+              {"formattedValue": "Status", "userEnteredValue": {"stringValue": "Status"}, "hyperlink": "https://example.com/statuses"}
+            ]},
+            {"values": [
+              {"formattedValue": "Widget", "userEnteredValue": {"stringValue": "Widget"}, "note": "Q3 restated"},
+              {"formattedValue": "$125,000", "userEnteredValue": {"formulaValue": "=B3*2"}, "effectiveValue": {"numberValue": 125000}, "effectiveFormat": {"numberFormat": {"type": "CURRENCY", "pattern": "$#,##0"}}},
+              {"formattedValue": "Approved", "userEnteredValue": {"stringValue": "Approved"}, "dataValidation": {"condition": {"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "Approved"}, {"userEnteredValue": "Rejected"}]}, "strict": true}}
+            ]},
+            {"values": [
+              {"formattedValue": "Gadget"},
+              {"formattedValue": "$62,500", "userEnteredValue": {"numberValue": 62500}, "effectiveFormat": {"numberFormat": {"type": "CURRENCY", "pattern": "$#,##0"}}},
+              {"formattedValue": "Rejected", "userEnteredValue": {"stringValue": "Rejected"}, "dataValidation": {"condition": {"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "Approved"}, {"userEnteredValue": "Rejected"}]}, "strict": true}}
+            ]}
+          ]
+        }
+      ]
+    }
+  ]
+}

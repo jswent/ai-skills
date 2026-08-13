@@ -1,0 +1,22 @@
+{
+  "sheets": [
+    {
+      "merges": [],
+      "protectedRanges": [
+        {"range": {"startRowIndex": 1, "endRowIndex": 10, "startColumnIndex": 1, "endColumnIndex": 2}, "description": "Finance assumptions"}
+      ],
+      "data": [
+        {
+          "startRow": 0,
+          "startColumn": 0,
+          "rowData": [
+            {"values": [
+              {"formattedValue": "Header", "userEnteredValue": {"stringValue": "Header"}, "effectiveFormat": {"textFormat": {"bold": true}, "backgroundColor": {"red": 1, "green": 0.9, "blue": 0.6}}},
+              {"formattedValue": "", "pivotTable": {"rows": []}}
+            ]}
+          ]
+        }
+      ]
+    }
+  ]
+}
