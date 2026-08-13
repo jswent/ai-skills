@@ -83,6 +83,99 @@ def range_inspect(service, spreadsheet_id, range_str, detail, allow_large=False)
     return out
 
 
+WORKBOOK_FIELDS = {
+    "minimal": "spreadsheetId,spreadsheetUrl,properties.title,sheets.properties",
+    "semantic": "spreadsheetId,spreadsheetUrl,properties.title,namedRanges,"
+                "sheets(properties,merges,protectedRanges,tables,"
+                "charts(chartId),conditionalFormats(ranges),"
+                "filterViews(filterViewId),bandedRanges(bandedRangeId),"
+                "slicers(slicerId))",
+    "full": "spreadsheetId,spreadsheetUrl,properties.title,namedRanges,"
+            "sheets(properties,merges,protectedRanges,tables,charts,"
+            "conditionalFormats,filterViews,bandedRanges,slicers)",
+}
+
+_COUNTED = ("charts", "conditionalFormats", "filterViews", "bandedRanges",
+            "slicers")
+
+
+def workbook_map(service, spreadsheet_id, detail, ranges=None):
+    kwargs = {"spreadsheetId": spreadsheet_id,
+              "fields": WORKBOOK_FIELDS[detail]}
+    if ranges:
+        kwargs["ranges"] = ranges
+    result = service.spreadsheets().get(**kwargs).execute()
+
+    titles = {s["properties"]["sheetId"]: s["properties"]["title"]
+              for s in result.get("sheets", [])}
+
+    sheets = []
+    for s in result.get("sheets", []):
+        props = s.get("properties", {})
+        grid = props.get("gridProperties", {})
+        entry = {
+            "sheetId": props.get("sheetId"),
+            "title": props.get("title"),
+            "index": props.get("index"),
+            "rows": grid.get("rowCount", 0),
+            "cols": grid.get("columnCount", 0),
+        }
+        if detail != "minimal":
+            if grid.get("frozenRowCount"):
+                entry["frozenRows"] = grid["frozenRowCount"]
+            if grid.get("frozenColumnCount"):
+                entry["frozenCols"] = grid["frozenColumnCount"]
+            if props.get("hidden"):
+                entry["hidden"] = True
+            merges = [grid_range_to_a1(m) for m in s.get("merges", [])]
+            if merges:
+                entry["merges"] = merges
+            for key in _COUNTED:
+                if not s.get(key):
+                    continue
+                entry[key] = len(s[key]) if detail == "semantic" else s[key]
+        sheets.append(entry)
+
+    out = {
+        "spreadsheetId": result.get("spreadsheetId"),
+        "title": result.get("properties", {}).get("title"),
+        "url": result.get("spreadsheetUrl"),
+        "detail": detail,
+        "sheets": sheets,
+    }
+    if detail == "minimal":
+        return out
+
+    named = []
+    for nr in result.get("namedRanges", []):
+        gr = nr.get("range", {})
+        named.append({"name": nr.get("name"),
+                      "range": grid_range_to_a1(gr, titles.get(gr.get("sheetId")))})
+    if named:
+        out["namedRanges"] = named
+
+    tables = []
+    protected = []
+    for s in result.get("sheets", []):
+        title = s.get("properties", {}).get("title")
+        for t in s.get("tables", []):
+            tables.append({"name": t.get("name"), "tableId": t.get("tableId"),
+                           "range": grid_range_to_a1(t.get("range", {}), title)})
+        for pr in s.get("protectedRanges", []):
+            gr = pr.get("range")
+            entry = {"range": grid_range_to_a1(gr, title) if gr else None}
+            if pr.get("description"):
+                entry["description"] = pr["description"]
+            if pr.get("warningOnly"):
+                entry["warningOnly"] = True
+            protected.append(entry)
+    if tables:
+        out["tables"] = tables
+    if protected:
+        out["protectedRanges"] = protected
+    return out
+
+
 def cmd_inspect(args):
     service = get_service(args.account)
     if args.range:

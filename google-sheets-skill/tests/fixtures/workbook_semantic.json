@@ -1,0 +1,30 @@
+{
+  "spreadsheetId": "SID",
+  "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/SID/edit",
+  "properties": {"title": "FY26 Model"},
+  "namedRanges": [
+    {"namedRangeId": "nr1", "name": "forecast",
+     "range": {"sheetId": 7, "startRowIndex": 1, "endRowIndex": 20, "startColumnIndex": 1, "endColumnIndex": 6}}
+  ],
+  "sheets": [
+    {
+      "properties": {"sheetId": 0, "title": "Inputs", "index": 0,
+                     "gridProperties": {"rowCount": 100, "columnCount": 26, "frozenRowCount": 1}},
+      "merges": [{"startRowIndex": 0, "endRowIndex": 1, "startColumnIndex": 0, "endColumnIndex": 4}],
+      "charts": [{"chartId": 1}, {"chartId": 2}],
+      "conditionalFormats": [{"ranges": [{"startRowIndex": 0, "endRowIndex": 5}]}],
+      "protectedRanges": [
+        {"range": {"startRowIndex": 1, "endRowIndex": 10, "startColumnIndex": 1, "endColumnIndex": 2},
+         "description": "Finance assumptions"}
+      ],
+      "tables": [
+        {"tableId": "t1", "name": "Transactions",
+         "range": {"startRowIndex": 0, "endRowIndex": 200, "startColumnIndex": 0, "endColumnIndex": 6}}
+      ]
+    },
+    {
+      "properties": {"sheetId": 7, "title": "Model", "index": 1,
+                     "gridProperties": {"rowCount": 500, "columnCount": 12}}
+    }
+  ]
+}

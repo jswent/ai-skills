@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from sheets_cli.auth import CliError
-from sheets_cli.inspect_cmd import RANGE_CAPS, range_inspect
+from sheets_cli.inspect_cmd import RANGE_CAPS, range_inspect, workbook_map
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -103,3 +103,38 @@ def test_unknown_sheet_errors():
     with pytest.raises(CliError) as exc:
         range_inspect(service, "SID", "Nope!A:B", "semantic")
     assert "Unknown sheet" in exc.value.payload["error"]
+
+
+def test_workbook_minimal():
+    service = make_service(get_response=load("workbook_semantic.json"))
+    out = workbook_map(service, "SID", "minimal")
+    assert out["title"] == "FY26 Model"
+    assert out["sheets"][0] == {"sheetId": 0, "title": "Inputs", "index": 0,
+                                "rows": 100, "cols": 26}
+    assert "namedRanges" not in out
+    assert service.last_get_kwargs["fields"] == \
+        "spreadsheetId,spreadsheetUrl,properties.title,sheets.properties"
+
+
+def test_workbook_semantic():
+    service = make_service(get_response=load("workbook_semantic.json"))
+    out = workbook_map(service, "SID", "semantic")
+    inputs = out["sheets"][0]
+    assert inputs["frozenRows"] == 1
+    assert inputs["merges"] == ["A1:D1"]
+    assert inputs["charts"] == 2
+    assert inputs["conditionalFormats"] == 1
+    assert "filterViews" not in inputs          # zero counts omitted
+    model = out["sheets"][1]
+    assert "frozenRows" not in model            # falsy props omitted
+    assert out["namedRanges"] == [{"name": "forecast", "range": "Model!B2:F20"}]
+    assert out["tables"] == [{"name": "Transactions", "tableId": "t1",
+                              "range": "Inputs!A1:F200"}]
+    assert out["protectedRanges"] == [
+        {"range": "Inputs!B2:B10", "description": "Finance assumptions"}]
+
+
+def test_workbook_full_expands_definitions():
+    service = make_service(get_response=load("workbook_semantic.json"))
+    out = workbook_map(service, "SID", "full")
+    assert out["sheets"][0]["charts"] == [{"chartId": 1}, {"chartId": 2}]
