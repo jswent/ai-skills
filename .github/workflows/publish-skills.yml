@@ -1,0 +1,91 @@
+name: Publish skill bundles
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One publish at a time; a newer commit supersedes an in-flight run.
+concurrency:
+  group: publish-skills
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: v1.0.0
+  RELEASE_TITLE: Skills
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: the release notes use per-directory `git log`.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          # The skill's floor, and what it is developed against. Pinned so
+          # 3.10+-only syntax cannot slip into sources meant to run anywhere.
+          python-version: '3.9'
+
+      - name: Test google-sheets-skill
+        working-directory: google-sheets-skill
+        run: |
+          # Release zips ship sheets_skill.py, which is generated from src/.
+          # The suite's byte-compare test is what catches a stale artifact, so
+          # it has to pass before anything is published.
+          #
+          # Let the skill bootstrap its own venv rather than duplicating the
+          # dependency list here: it keeps DEPS in bootstrap.py the one source
+          # of truth, exercises the first-run path a user hits, and provides
+          # the .venv/bin/python3 the bundle smoke tests invoke.
+          python3 sheets_skill.py accounts
+          .venv/bin/python -m pip install --quiet pytest
+          .venv/bin/python -m pytest tests/ -v
+
+      - name: Build skill zips and release notes
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: scripts/build-skill-zips.sh
+
+      - name: Move release tag to this commit
+        run: |
+          git tag -f "$RELEASE_TAG"
+          git push -f origin "refs/tags/$RELEASE_TAG"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" \
+              --title "$RELEASE_TITLE" \
+              --notes-file dist/RELEASE_NOTES.md
+          else
+            gh release create "$RELEASE_TAG" \
+              --title "$RELEASE_TITLE" \
+              --notes-file dist/RELEASE_NOTES.md \
+              --target "$GITHUB_SHA"
+          fi
+
+          gh release upload "$RELEASE_TAG" dist/*.zip --clobber
+
+          # Drop zips for skills that no longer exist (renamed or deleted).
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' |
+            while read -r asset; do
+              case "$asset" in
+                *.zip) ;;
+                *) continue ;;
+              esac
+              if [ ! -f "dist/$asset" ]; then
+                echo "deleting orphaned asset: $asset"
+                gh release delete-asset "$RELEASE_TAG" "$asset" --yes
+              fi
+            done
