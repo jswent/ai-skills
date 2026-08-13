@@ -6,7 +6,7 @@ allowed-tools: Bash, Read
 
 # Google Sheets
 
-CLI wrapping the Google Sheets API. Every command prints JSON to stdout. The file is generated from `src/sheets_cli/` — edit the modules and run `build.py`, never `sheets_skill.py` directly. All state (deps venv, OAuth credentials, tokens) lives inside the skill directory — nothing is shared with other skills.
+CLI wrapping the Google Sheets API. Every command prints JSON to stdout. All state (deps venv, OAuth credentials, tokens) lives inside the skill directory — nothing is shared with other skills.
 
 Every command below is invoked as:
 
