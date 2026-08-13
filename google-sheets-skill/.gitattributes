@@ -1,0 +1,8 @@
+# The published skill is the single generated file plus its docs. Everything
+# here is how sheets_skill.py gets built and tested, not what agents run —
+# `git archive` (see scripts/build-skill-zips.sh) drops these from the release.
+/src export-ignore
+/tests export-ignore
+/build.py export-ignore
+/docs export-ignore
+/.gitattributes export-ignore
