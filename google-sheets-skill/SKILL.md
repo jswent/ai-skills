@@ -6,7 +6,7 @@ allowed-tools: Bash, Read
 
 # Google Sheets
 
-CLI wrapping the Google Sheets API. Every command prints JSON to stdout. All state (deps venv, OAuth credentials, tokens) lives inside the skill directory — nothing is shared with other skills.
+CLI wrapping the Google Sheets API. Every command prints JSON to stdout. The file is generated from `src/sheets_cli/` — edit the modules and run `build.py`, never `sheets_skill.py` directly. All state (deps venv, OAuth credentials, tokens) lives inside the skill directory — nothing is shared with other skills.
 
 Every command below is invoked as:
 
@@ -40,8 +40,8 @@ Tokens are stored in `tokens/` (mode 0600). Never read `tokens/` or `credentials
 | Command | Purpose |
 |---|---|
 | `list [--limit N]` | List spreadsheets, newest first |
-| `get ID` | Title, tabs with numeric `sheetId`, dimensions |
-| `read ID RANGE` | Values plus formula/spill detection |
+| `inspect ID` | Workbook map: tabs, named ranges, tables, protected ranges, merges, chart/format counts |
+| `inspect ID RANGE` | Values plus formulas, spill ranges, validation, number formats, notes, merges |
 | `write ID RANGE --values '[["r1c1","r1c2"],["r2c1","r2c2"]]'` | Overwrite cells |
 | `append ID SHEET --values '[[...]]'` | Add rows after existing data |
 | `clear ID RANGE` | Clear cell values |
@@ -49,11 +49,13 @@ Tokens are stored in `tokens/` (mode 0600). Never read `tokens/` or `credentials
 | `batch-update ID --requests '[...]'` | Raw Sheets batchUpdate passthrough |
 | `accounts` / `login` / `logout` | Auth; multi-account via `--account EMAIL` |
 
+`inspect` takes `--detail minimal|semantic|full` (default `semantic`): minimal is values only, semantic adds everything that changes how you interpret or safely edit cells, full adds visual formatting, pivot anchors, and protection. Large ranges are capped per tier (semantic 20k cells, full 5k) — the error names the cap and the fix (`narrow the range`, `--detail minimal`, or `--allow-large`). `get` and `read` still work as deprecated aliases for `inspect`.
+
 Run any command with `--help` for its flags.
 
 ## Reading
 
-`read` returns `values` (displayed text) plus two sparse fields: `formulas` maps cells to their real content (`{"D2": "=SUM(A2:C2)"}` — `values` shows only the computed result), and `computed` lists ranges filled by an array formula elsewhere (ARRAYFORMULA/QUERY spill, e.g. `["B2:B49"]`).
+`inspect ID RANGE` returns `values` (displayed text) plus sparse overlays, present only when non-empty: `formulas` maps cells to their real content (`{"D2": "=SUM(A2:C2)"}`), `computed` lists ranges filled by an array formula elsewhere (writing there breaks the anchor), `effective` gives formula cells' raw calculated values, `validation` and `numberFormats` map coalesced ranges to their rules/patterns, `notes`, `links`, and `merges` complete the picture. Workbook-level `inspect ID` is the map to consult before editing an unfamiliar spreadsheet.
 
 ## Writing
 
@@ -63,7 +65,7 @@ Values are interpreted as if typed into the sheet: `"42"` becomes a number, `"20
 
 ## batch-update
 
-Everything without a dedicated command: formatting, borders, freeze rows, insert/delete rows mid-data, rename tabs, merges, charts, conditional formatting. Requests take the numeric `sheetId` from `get`, not the tab name. batch-update has no formula guard — before requests that modify or delete cells, `read` the affected range and check `formulas`/`computed`.
+Everything without a dedicated command: formatting, borders, freeze rows, insert/delete rows mid-data, rename tabs, merges, charts, conditional formatting. Requests take the numeric `sheetId` from `inspect`, not the tab name. batch-update has no formula guard — before requests that modify or delete cells, `inspect` the affected range and check `formulas`/`computed`.
 
 Freeze a header row:
 
@@ -80,8 +82,9 @@ sheets batch-update ID --requests '[{"updateSheetProperties": {"properties": {"s
 | Mistake | Instead |
 |---|---|
 | Writing into `computed` ranges | Breaks the anchor formula (`#REF!`) — pick another range |
-| Tab name where batch-update needs numeric `sheetId` | Get it from `get` |
+| Tab name where batch-update needs numeric `sheetId` | Get it from `inspect` |
 | Running `login` as a blocking foreground command | The user runs it via `!` prefix |
 | Reading `tokens/` or `credentials.json` | Never needed — commands auth themselves |
 | Unquoted multi-word tab name in a range | `'My Tab'!A1` |
-| Writing to a sheet you have never read | `read` first — column order and formulas are not guessable |
+| Writing to a sheet you have never read | `inspect` first — column order and formulas are not guessable |
+| Whole-tab `inspect` at `--detail full` on a big sheet | Hits the size cap — inspect a narrower range, or use `semantic`/`minimal` |
