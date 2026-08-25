@@ -31,7 +31,9 @@ Run `sheets accounts` first — if it lists an account, setup is done. Dependenc
 
 **2. OAuth client** — the user does this in a browser at https://console.cloud.google.com: create a project → enable exactly two APIs, **Google Sheets API** and **Google Drive API** (`list` fails without Drive) → OAuth consent screen: External, Testing mode, add themselves as test user → Credentials → Create OAuth client ID, type **Desktop app** → download the JSON to `~/.claude/skills/google-sheets-skill/credentials.json`.
 
-**3. Login** is a browser consent round-trip only a human can complete: the user runs it themselves via `! python3 ~/.claude/skills/google-sheets-skill/sheets_skill.py login` (opens the browser, waits up to 180s). "Google hasn't verified this app" is normal in Testing mode (Advanced → continue). The consent screen must request exactly two permissions — spreadsheet access and read-only Drive access (scopes `spreadsheets` + `drive.readonly`); anything more means a misconfigured client: stop.
+**3. Login** is a browser consent round-trip only a human can complete: the user runs it themselves via `! python3 ~/.claude/skills/google-sheets-skill/sheets_skill.py login` (opens the browser, waits up to 180s). "Google hasn't verified this app" is normal in Testing mode (Advanced → continue). The consent screen must request exactly three permissions — spreadsheet access, read-only Drive access, and read-only BigQuery access (scopes `spreadsheets` + `drive.readonly` + `bigquery.readonly`; BigQuery covers Connected Sheets data-source operations); anything more means a misconfigured client: stop.
+
+The `bigquery.readonly` scope only lets the app act as the signed-in user: Connected Sheets operations still fail unless that user also holds BigQuery IAM on the data source's project (`roles/bigquery.jobUser` plus read access to the dataset).
 
 Tokens are stored in `tokens/` (mode 0600). Never read `tokens/` or `credentials.json` — commands authenticate themselves; file contents are never needed. `logout` deletes the token. Testing-mode refresh tokens expire after ~7 days: on auth errors, have the user re-run `login`.
 

@@ -16,6 +16,9 @@ CREDENTIALS_FILE = SKILL_DIR / "credentials.json"
 SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets",
     "https://www.googleapis.com/auth/drive.readonly",
+    # Connected Sheets requests (refreshDataSource, dataSourceTable,
+    # addDataSource) execute as the signed-in user and require this scope.
+    "https://www.googleapis.com/auth/bigquery.readonly",
 ]
 
 
