@@ -16,6 +16,12 @@ python3 ~/.claude/skills/google-sheets-skill/sheets_skill.py <command> ...
 
 Examples abbreviate this whole prefix as `sheets`. Not for local `.xlsx`/`.csv` files or non-spreadsheet Drive files.
 
+## Route Apps Script work separately
+
+Use `google-apps-script-skill` for bound or standalone script source, manifests, custom menus/functions, dialogs/sidebars, macros, triggers, `UrlFetchApp`, versions, deployments, or a Sheet → JSON → API workflow. For a task spanning both skills, use the Apps Script skill for code/runtime and this skill to inspect the input contract, formulas/protections/data sources, and final workbook state.
+
+Writes made through this Sheets API wrapper do **not** fire Apps Script `onEdit` triggers. Use an explicit function call or a time-driven queue worker when an API write must initiate scripted processing.
+
 ## First-time setup
 
 Run `sheets accounts` first — if it lists an account, setup is done. Dependencies need no action ever: the script builds `.venv/` in the skill dir on first run (~30s, any `python3`).

@@ -12,6 +12,8 @@ Operate BigQuery with the Google Cloud SDK only:
 - Use `gcloud` for authentication, project/API configuration, surrounding Google Cloud IAM, Cloud Storage, and Data Catalog policy tags.
 - Prefer JSON output so results can be inspected reliably. Do not add a Python wrapper or a second credential store for ordinary work.
 
+Use `google-apps-script-skill` when BigQuery or Connected Sheets is being invoked from Apps Script source, a Sheet menu, or a trigger. Keep SQL, dry runs, bytes billed, jobs, datasets, IAM, and billing-project decisions in this skill; use `google-sheets-skill` to verify the resulting workbook/data-source state.
+
 ## Route the task
 
 Read only the references needed for the request:
