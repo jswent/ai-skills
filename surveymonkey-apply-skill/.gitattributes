@@ -1,0 +1,9 @@
+# Releases ship the generated CLI plus routed documentation. Development
+# sources, tests, schema snapshots, and generators stay in the repository.
+/src export-ignore
+/tests export-ignore
+/schema export-ignore
+/scripts export-ignore
+/tokens export-ignore
+/build.py export-ignore
+/.gitattributes export-ignore

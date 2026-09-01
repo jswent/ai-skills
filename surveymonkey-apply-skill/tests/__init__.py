@@ -1,0 +1,1 @@
+"""SurveyMonkey Apply skill tests."""

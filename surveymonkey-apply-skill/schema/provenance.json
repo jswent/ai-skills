@@ -1,0 +1,11 @@
+{
+  "api_title": "Apply Connect",
+  "api_version": "1",
+  "openapi_version": "3.0.0",
+  "operation_count": 107,
+  "path_count": 59,
+  "raw_sha256": "9e91d4592d664795c819630c87c377f8d55918c8c0dd1de0dff66e1e35d0cde8",
+  "retrieved_at": "2026-08-31T22:21:43Z",
+  "schema_count": 122,
+  "source_url": "https://smapply.io/api/openapi.yaml"
+}

@@ -48,6 +48,13 @@ jobs:
           .venv/bin/python -m pip install --quiet pytest
           .venv/bin/python -m pytest tests/ -v
 
+      - name: Test surveymonkey-apply-skill
+        working-directory: surveymonkey-apply-skill
+        run: |
+          # Runtime and tests use only the standard library. The suite checks
+          # that the committed one-file artifact exactly matches modular src/.
+          python3 -m unittest discover -s tests -v
+
       - name: Build skill zips and release notes
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
